@@ -19,6 +19,11 @@
   overflow: hidden;
 }
 
+.heroSection {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
 .section canvas,
 .hero {
   position: absolute;

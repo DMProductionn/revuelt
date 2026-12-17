@@ -40,7 +40,7 @@ export function PosterSection() {
   }, []);
 
   return (
-    <section ref={section} id="posters" className={styles.section} lang="en">
+    <section ref={section} id="posters" className={`${styles.section} ${styles.heroSection}`} lang="en">
       <canvas aria-hidden="true" />
       <div className={styles.fallback} aria-hidden="true">
         {["img_1488", "img_2759", "img_3653", "img_4275", "img_4512", "img_4553", "img_4621", "img_5465", "img_5959", "img_5960"].map((name) => (
