@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { posters } from "./posters";
+import styles from "./Posters.module.css";
 
 export function PosterSection() {
   const section = useRef<HTMLElement>(null);
@@ -43,10 +44,13 @@ export function PosterSection() {
     <section
       ref={section}
       id="posters"
-      className="group relative isolate min-h-screen overflow-hidden bg-paper supports-[height:100dvh]:min-h-dvh"
+      className={`${styles.hero} group relative isolate min-h-screen overflow-hidden bg-paper supports-[height:100dvh]:min-h-dvh`}
       lang="en"
     >
-      <canvas className="invisible absolute inset-0 size-full group-data-ready:visible" aria-hidden="true" />
+      <canvas
+        className="invisible absolute top-0 left-0 h-screen w-full supports-[height:100lvh]:h-lvh group-data-ready:visible"
+        aria-hidden="true"
+      />
       <div className="absolute inset-0 hidden overflow-hidden group-data-static:block" aria-hidden="true">
         {posters.map(({ name, position }) => (
           <span

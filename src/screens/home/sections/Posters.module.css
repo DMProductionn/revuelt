@@ -1,5 +1,14 @@
-/* Keep the gallery background behind Safari's translucent toolbar until scrolling starts. */
 @media (orientation: portrait) {
+  @supports (-webkit-touch-callout: none) and (animation-timeline: scroll(root)) {
+    .hero {
+      overflow: visible;
+    }
+
+    .hero canvas {
+      height: calc(100lvh + 5rem);
+    }
+  }
+
   @supports (animation-timeline: scroll(root)) and (animation-range: 0px 1px) {
     .wall {
       animation: showWall auto step-end both;

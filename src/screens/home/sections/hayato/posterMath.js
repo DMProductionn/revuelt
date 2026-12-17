@@ -1,4 +1,3 @@
-// Adapted from the compiled hayato-demo landing scene. Only the opening sequence is included.
 
 const clamp = (e, t, n) => Math.min(n, Math.max(t, e));
 

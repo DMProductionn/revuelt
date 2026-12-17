@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import styles from "./SiteHeader.module.css";
+import Link from "next/link";
+import styles from "./Header.module.css";
+import { Navigation } from "./modul/Navigation";
 
 const menuLine =
   "absolute h-px w-[17px] bg-white transition-transform duration-[380ms] ease-[cubic-bezier(.22,1,.36,1)] group-aria-expanded:translate-y-0 motion-reduce:transition-none";
 
-export function SiteHeader() {
+export function Header() {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -29,30 +31,9 @@ export function SiteHeader() {
     };
   }, [open]);
 
-  const navigation = (
-    <>
-      <a
-        className="hover:opacity-70"
-        href="#projects"
-        onClick={() => setOpen(false)}
-      >
-        Projects
-      </a>
-      <span className="cursor-default" aria-disabled="true">
-        Services
-      </span>
-      <span className="cursor-default" aria-disabled="true">
-        About
-      </span>
-      <span className="cursor-default" aria-disabled="true">
-        Contact
-      </span>
-    </>
-  );
 
   return (
     <>
-      {/* Let the backdrop scroll with the page behind Safari's bottom toolbar. */}
       <div
         className={`${styles.scrim} absolute inset-0 z-9 hidden bg-black/20 compact:block`}
         data-open={open}
@@ -65,9 +46,9 @@ export function SiteHeader() {
         lang="en"
       >
         <div className="relative z-2 grid min-h-[54px] grid-cols-[1fr_auto_1fr] items-center rounded-full border border-white/16 bg-glass/52 py-[5px] pr-[7px] pl-5 backdrop-blur-[18px] compact:grid-cols-[1fr_auto] compact:pl-3.5">
-          <a
+          <Link
             className="inline-flex w-fit items-center gap-[7px] text-[13px] font-[650] tracking-[-0.035em] text-white"
-            href="#posters"
+            href="/#posters"
             aria-label="Revuelt Core home"
             onClick={() => setOpen(false)}
           >
@@ -78,21 +59,21 @@ export function SiteHeader() {
               <span className="size-[13px] bg-white [mask:url(/icon0.svg)_center/contain_no-repeat]" />
             </span>
             <span className="max-[381px]:hidden">revuelt.core</span>
-          </a>
+          </Link>
           <nav
             className="flex items-center gap-[30px] text-paper compact:hidden"
             aria-label="Main navigation"
           >
-            {navigation}
+            <Navigation onNavigate={() => setOpen(false)} />
           </nav>
           <div className="flex items-center justify-self-end gap-1.5">
-            <a
+            <Link
               className="inline-flex items-center gap-3 rounded-full bg-ink px-[19px] py-3.5 text-[13px] whitespace-nowrap text-white hover:bg-ink-hover compact:px-4"
-              href="#projects"
+              href="/#projects"
               onClick={() => setOpen(false)}
             >
               Explore our work <span aria-hidden="true">→</span>
-            </a>
+            </Link>
             <button
               ref={menuButton}
               className="group relative hidden size-11 cursor-pointer place-items-center rounded-full bg-ink compact:grid"
@@ -117,7 +98,7 @@ export function SiteHeader() {
           aria-label="Mobile navigation"
           inert={!open}
         >
-          {navigation}
+          <Navigation onNavigate={() => setOpen(false)} />
           <div className={`${styles.rule} mt-3 h-px origin-left bg-white/18`} />
         </nav>
       </header>

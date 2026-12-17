@@ -1,4 +1,3 @@
-// Adapted from the compiled hayato-demo landing scene. Only the opening sequence is included.
 import { DataTexture, Vector2, Vector3, Vector4, ShaderMaterial, Mesh, PlaneGeometry, Scene, OrthographicCamera, WebGLRenderTarget, HalfFloatType, InstancedBufferGeometry, InstancedBufferAttribute, DynamicDrawUsage, DataArrayTexture, LinearFilter, LinearMipmapLinearFilter } from "three";
 
 import { seededRandom, unitVector, cross, scaleVector, goldenAngle, lerp, scaleRange, clamp, initialZoom, releaseAngle, cameraDistance, multiplyQuaternions, rotationVector, fromEuler, offset, exponent, smoothStep, dot, rotateVector, normalizeQuaternion, mixRotation, poseToCard, cardCorners } from "./posterMath";
@@ -192,10 +191,8 @@ uniform vec3 dBend;
 uniform vec3 dTunnel;
 uniform vec2 warp;
 uniform vec3 paper;
-// the long rays, drawn at half the frame's size this frame (whether there are any)
 uniform sampler2D halfRays;
 uniform float halfOn;
-// what darkens the frame, and how much (the seventh screen's scrim)
 uniform vec4 dim;
 uniform float pixel;
 varying vec2 vUv;
@@ -206,7 +203,6 @@ vec4 tap(vec2 p) {
   return texture2D(sheets, uv);
 }
 
-// red at 0, through green, to blue at 1
 vec3 spectrum(float t) {
   vec3 c = clamp(abs(mod(t * 4.0 + vec3(0.0, 4.0, 2.0), 6.0) - 3.0) - 1.0, 0.0, 1.0);
   return mix(vec3(1.0), c, 0.85);
@@ -217,7 +213,6 @@ float ease(float x) {
   return x * x * (3.0 - 2.0 * x);
 }
 
-// whether no sheet is anywhere along the stretch of reach pixels through p: the sum of looksOver in mask.ts
 bool bare(vec2 p, vec2 dir, float reach) {
   float span = reach + 4.0;
   float steps = max(1.0, ceil(span / 32.0));
@@ -229,7 +224,6 @@ bool bare(vec2 p, vec2 dir, float reach) {
   return true;
 }
 
-// the sheets at p, drawn out along dir over a length of reach pixels, each colour from its own place on it
 vec4 rays(vec2 p, vec2 dir, float reach, out vec3 cover) {
   vec3 colour = vec3(0.0);
   cover = vec3(0.0);
@@ -238,13 +232,9 @@ vec4 rays(vec2 p, vec2 dir, float reach, out vec3 cover) {
     cover = vec3(c.a);
     return c;
   }
-  // nothing to draw out: the same as every tap finding nothing, without the taps
   if (bare(p, dir, reach)) return vec4(0.0);
   vec3 weights = vec3(0.0);
-  // each pixel starts its taps at a place of its own: the steps between them show as grain, not as bands
 #ifdef HALF
-  // (at half size, stretched over two pixels, the even grain below shows as a weave: a grain with no pattern instead,
-  // and twice the taps, so it is as fine)
   uvec2 h = uvec2(gl_FragCoord.xy) * uvec2(1597334677u, 3812015801u);
   float grain = float((h.x ^ h.y) * 1597334677u) / 4294967296.0;
   const int most = 32;
@@ -254,7 +244,6 @@ vec4 rays(vec2 p, vec2 dir, float reach, out vec3 cover) {
   const int most = ${Cp};
   float apart = 3.0;
 #endif
-  // a short ray takes fewer taps: no two closer than a few pixels
   float taps = clamp(ceil(reach / (apart * pixel)), 4.0, float(most));
   for (int i = 0; i < most; i++) {
     if (float(i) >= taps) break;
@@ -270,12 +259,8 @@ vec4 rays(vec2 p, vec2 dir, float reach, out vec3 cover) {
 }
 
 void main() {
-  // the seventh screen's distortions, as the app's (story/distortion.ts, sourceOf, line for line): where this pixel takes
-  // its colour from — across its lane for a flare (the lane going left to right), then bent outwards, then inwards
   vec2 q = vUv;
   float aspect = size.x / size.y;
-  // the ninth screen's warp (story/devices.ts, warpSource, line for line): a point at radius r from the middle is seen
-  // at r / √(1 + k²r²), z times nearer, so all round the middle is drawn out into rays (how far into them: rayed)
   float rayed = 0.0;
   float warped = 0.0;
   if (warp.x > 0.0 || warp.y != 1.0) {
@@ -306,7 +291,6 @@ void main() {
     float back = 1.0 + dTunnel.x * corner;
     q = 0.5 + b * (back / sqrt(1.0 + (back * back - 1.0) / inner * dot(s, s)));
   }
-  // and how far it is drawn out: from the middle for a prism and a bend, across the lane for a flare
   float rim = max(abs(2.0 * m.x), abs(2.0 * m.y));
   float outward = size.x * (
     dPrism.z * ease((rim - (1.0 - dPrism.y)) / max(dPrism.y, 1e-4)) +
@@ -314,7 +298,6 @@ void main() {
     dTunnel.z * ease((rim - (1.0 - dTunnel.y)) / max(dTunnel.y, 1e-4))
   );
   float across = size.x * dFlare.z * lane;
-  // (the warp's rays as the film draws them: along the radius, as long as the stretch is far out, the colours parting)
   outward += size.y * ${Tp.toFixed(3)} * rayed * warped;
 
   vec2 p = q * size;
@@ -323,10 +306,8 @@ void main() {
   vec2 dir = dist > 0.0 ? c / dist : vec2(0.0);
   float shorter = min(size.x, size.y);
 
-  // the lens over the whole frame: everything is seen larger, most in the middle
   float far0 = dist / shorter;
   float pull = ${xp.lens.toFixed(3)} * appear * exp(-far0 * far0 / ${(2 * xp.spread ** 2).toFixed(4)});
-  // the pointer's wake, where there is one: its flow in the page's pixels a second, and how it curls
   vec2 flow = vec2(0.0);
   float curl = 0.0;
   if (stirred > 0.5) {
@@ -338,7 +319,6 @@ void main() {
   vec2 seenAt = c * (1.0 - pull) - flow * ${xp.wakeShift.toFixed(4)} * pixel;
   float d = length(seenAt);
 
-  // drawn out into rays where the sheets come out, and again towards the frame's edges; clean between
   float x = (d - ring.x) / ring.y;
   float near = prism * exp(-pow((x + 1.0) / 0.6, 2.0));
   vec2 e = abs(2.0 * vUv - 1.0);
@@ -346,7 +326,6 @@ void main() {
   float reach =
     ring.y * near * ${(xp.nearSmear + xp.nearSplit).toFixed(3)} +
     shorter * far * ${(xp.farSmear + xp.farSplit).toFixed(3)};
-  // the wake draws the scene out along its own way: the two stretches are laid end to end, never against each other
   vec2 stretch = dir * (reach + outward) + vec2(0.0, m.y < 0.0 ? -across : across);
   if (speed > 1.0) {
     vec2 way = flow / speed;
@@ -355,10 +334,8 @@ void main() {
   }
   float drawnOut = length(stretch);
   vec2 way = drawnOut > 0.0 ? stretch / drawnOut : dir;
-  // the light in the ring's hole falls on the sheets alone: they come out of white, and the page stays the page
   float light = appear * exp(-pow(d / max(0.8 * (ring.x - ring.y), 1.0), 2.0));
 #ifdef HALF
-  // (the long rays alone, at half the frame's size: the frame's own pass takes them from here)
   if (drawnOut < ${(wp[0] / 2).toFixed(1)} * pixel) {
     gl_FragColor = vec4(paper, 1.0);
     return;
@@ -377,7 +354,6 @@ void main() {
   if (drawnFar > 0.0) colour = mix(colour, texture2D(halfRays, vUv).rgb, drawnFar);
   colour *= 1.0 + ${xp.wakeGlint.toFixed(4)} * clamp(curl / 500.0, -1.0, 1.0);
   if (speed > 1.0) {
-    // the flow read a little ahead and a little behind: where it rises or falls the three colours part
     vec2 apart = flow / speed * ${xp.noseApart.toFixed(1)} * pixel / size;
     vec3 parted = vec3(length(texture2D(wake, vUv + apart).xy), speed, length(texture2D(wake, vUv - apart).xy));
     vec2 round = (vUv * size - nose) / (${xp.noseRound.toFixed(3)} * shorter);
@@ -386,7 +362,6 @@ void main() {
   }
 
   colour = mix(colour, dim.rgb, dim.a);
-  // a few steps of grey over a wide round show as rings without grain
   float noise = fract(52.9829189 * fract(dot(gl_FragCoord.xy + 17.0, vec2(0.06711056, 0.00583715))));
   gl_FragColor = vec4(colour + (noise - 0.5) / 255.0, 1.0);
 #endif
@@ -401,7 +376,6 @@ void main() {
 }
 `;
 
-// Composite the depth mask and half-resolution lens pass over the paper.
 function createLens() {
   let e = {
       sheets: {
@@ -807,11 +781,6 @@ const depthRange = {
 
 const paperVertex = `
 uniform vec3 ring;
-// its middle, its turn; its shape (width, height) and how much of its picture is cut away; its bend, the line it
-// bends along, its wave and where its wave is; its lens (zoom, shift) and its size; on the tube: how far its own pose
-// it is, how far along the way over the ring, its roll, its size there (none: not on the tube), the way it goes and
-// how far it is pushed; its corner, cut, haze and how much of it shows; its drum; the drum's shade, its slot of the
-// depth, how near and how far it can be; its picture's layer
 attribute vec3 iAt;
 attribute vec4 iQ;
 attribute vec4 iShape;
@@ -826,10 +795,7 @@ attribute float iLayer;
 uniform float slots;
 varying vec2 vUv;
 varying vec3 vNormal;
-// how much of it shows (on the tube), how much its drum darkens it, and its depth
 varying vec3 vLit;
-// how much of its picture is cut away (x, y), its corner and its width over its height; its cut, its haze, how much of
-// it shows and its picture's layer
 flat varying vec4 vCut;
 flat varying vec4 vLook;
 
@@ -837,8 +803,6 @@ vec3 turned(vec4 q, vec3 v) {
   return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v);
 }
 
-// where a lane flat as far as drum.y each way, then over a drum of radius drum.z away from the lens, has a point a from
-// its middle: how far up, how far away, how far turned (a quarter round at most: edge on, and all past it there too)
 vec3 laneAt(float a, vec4 drum) {
   float over = abs(a) - drum.y;
   if (over <= 0.0) return vec3(a, 0.0, 0.0);
@@ -856,7 +820,6 @@ void main() {
   float flutter = iPaper.z;
   float size = iLens.w;
   vec4 drum = iDrum;
-  // the quad is a unit square: a card is drawn as large as its shape
   vec2 drawn = position.xy * dims;
   float c = cos(axis);
   float s = sin(axis);
@@ -871,14 +834,11 @@ void main() {
     bent = r * sin(tilt);
     z = r * (1.0 - cos(tilt));
   }
-  // half a wave along its longer side: it sways, never folds into an S
   float k = 3.14159265 / max(dims.x, dims.y);
   float wave = length * k + iPaper.w;
   z += flutter * sin(wave);
   vec3 lie = normalize(vec3(-sin(tilt), -flutter * k * cos(wave), cos(tilt)));
   vec3 local = vec3(bent * c - length * s, bent * s + length * c, z);
-  // on a lane over drums the card bends over its drum point by point, from its middle (drum.x), in its own frame turned
-  // as its middle is, and darkens as it turns; as much of it as drum.w says
   float darker = 0.0;
   if (drum.w > 0.0) {
     vec3 m = laneAt(drum.x, drum);
@@ -913,17 +873,12 @@ void main() {
       h = ring.y * sin(t) + past * goes.y;
     }
     vec3 tube = vec3(heading * rho + side * dot(d, side) + iWay.zw, ring.z - ring.y + h);
-    // nothing of it shows in the hole: it comes to be seen as it rounds the tube's inner side
     world = mix(tube, world, toward);
     normal = normalize(mix(vec3(heading * -goes.y, goes.x), normal, toward));
     shown = mix(smoothstep(0.0, 0.42 * top, at), 1.0, toward);
   }
   vNormal = mat3(viewMatrix) * normal;
   gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
-  // Each card lies on a depth of its own, the later nearer than any before it, so it is drawn whole over them however
-  // they cross; within it, each point as far as it is between the nearest and the farthest any of it can be (its
-  // depths), so a card that curls over itself still hides itself right, finer than the lens's own depth (plan 73). (It
-  // goes with the distance as a line does, so it is told point by point as exactly as the distance.)
   float far = clamp((gl_Position.w - iMore.z) / (iMore.w - iMore.z), 0.0, 1.0);
   vLit = vec3(shown, darker, (slots - 1.0 - iMore.y + 0.999 * far) / slots);
   gl_Position.xy = gl_Position.xy * iLens.x + iLens.yz * gl_Position.w;
@@ -932,8 +887,6 @@ void main() {
 
 const paperFragment = `
 precision highp sampler2DArray;
-// (a run of cards whose pictures lie on the layers is drawn by one way of this shader, any other by another: no card
-// samples two textures to keep one)
 #ifdef LAYERED
 uniform sampler2DArray layers;
 #else
@@ -956,30 +909,24 @@ void main() {
   float clip = vLook.x;
   vec2 uv = vUv;
   vec3 n = normalize(vNormal);
-  // turned over, the sheet shows the same picture the right way round
   if (!gl_FrontFacing) {
     uv.x = 1.0 - uv.x;
     n = -n;
   }
-  // the picture cut to fill a card of a shape of its own, about its middle: its layer, or a texture of its own
   vec2 at = 0.5 + (uv - 0.5) * vCut.xy;
 #ifdef LAYERED
   vec4 col = texture(layers, vec3(at, vLook.w));
 #else
   vec4 col = texture2D(one, at);
 #endif
-  // how many pixels in from its edge this is, round its corners where they are rounded (a share of its width)
   vec2 px = max(fwidth(vUv), vec2(1e-6));
   vec2 halfSize = 0.5 / px;
   float r = 0.5 * corner * (1.0 / px.x + vCut.w / px.y);
   vec2 q = abs(vUv - 0.5) / px - (halfSize - r);
   float inside = r - length(max(q, 0.0)) - min(max(q.x, q.y), 0.0);
-  // a hair of shade along the edge: a white poster still has a shape on a ground nearly as white
   col.rgb *= 1.0 - 0.14 * (1.0 - smoothstep(0.0, 1.4, inside));
-  // lit from the upper left, in front: full face on, darker as it turns away
   float lit = dot(n, normalize(vec3(-0.35, 0.5, 0.8)));
   float dim = 1.0 - shade * (1.0 - smoothstep(-0.1, 0.8, lit));
-  // the wall's frame cuts it: the frame that closes in, or the wall's own
   float keep = 1.0;
   if (clip > 0.0) {
     vec4 b = clip > 1.0 ? frame : box;
@@ -992,9 +939,7 @@ void main() {
       keep = clamp(f.x - b.x + 0.5, 0.0, 1.0) * clamp(b.z - f.x + 0.5, 0.0, 1.0) *
         clamp(f.y - b.y + 0.5, 0.0, 1.0) * clamp(b.w - f.y + 0.5, 0.0, 1.0);
   }
-  // the edge is softened here, over its last pixel: cheaper by far than drawing every pixel four times over
   float a = vLit.x * clamp(inside, 0.0, 1.0) * keep * vLook.z;
-  // what does not show leaves no depth behind, or it would hide the rest of the card drawn after it
   if (a < 0.004) discard;
   gl_FragDepthEXT = vLit.z;
   gl_FragColor = vec4(mix(col.rgb * dim * (1.0 - vLit.y), ground, vLook.y), a);
@@ -1044,7 +989,6 @@ function wm(e, t, n, r, i) {
   return [d, Math.max(d + .001, u(cameraDistance - s))];
 }
 
-// Pack equal-sized posters into one texture array for instanced rendering.
 async function createLayers(e, t = async () => {}) {
   let n = e => e.texture.image,
     r = n(e[0]);
@@ -1354,7 +1298,6 @@ void main() {
   vec2 NW = at(uv - e + n);
   vec2 SE = at(uv + e - n);
   vec2 SW = at(uv - e - n);
-  // the slope of how much it gathers: pushed down that slope it spreads to the sides and rolls up
   vec2 gathers = vec2(
     E.x - 2.0 * c.x + W.x + 0.25 * (NE.y - NW.y - SE.y + SW.y),
     N.y - 2.0 * c.y + S.y + 0.25 * (NE.x - NW.x - SE.x + SW.x)
@@ -1687,7 +1630,6 @@ const vh = 2.5;
 
 const yh = .6;
 
-// Simulate the loose sheets while the page is at the top.
 function createFlights(e) {
   let t = Lm(e.seed ?? 5),
     n = e.frame,
@@ -2222,8 +2164,6 @@ function depthSort(e, t, n = Rh, r = false, i) {
   };
 }
 
-// Free flight is driven only by time and the pointer. Account for the lens
-// distortion when converting the cursor to coordinates on the paper.
 function mapPointer(pointer, { width, height }) {
   const x = pointer.x - width / 2;
   const y = pointer.y - height / 2;
@@ -2260,7 +2200,6 @@ function createMotion({ aspects, count, frame }) {
         const corners = cardCorners(card, ...shapes[card.picture]);
         return { key: card.key, corners, seen: corners.map(project), depth: cameraDistance - card.at[2] };
       });
-      // Keep overlapping sheets in a stable drawing order between frames.
       const viewport = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(
         ([x, y]) => [x * width / 2, y * height / 2],
       );

@@ -5,7 +5,7 @@ export function PosterGallerySection() {
   return (
     <section
       id="projects"
-      className="relative isolate flex min-h-svh items-center overflow-hidden bg-paper portrait:flex-col"
+      className="relative isolate flex min-h-svh items-center overflow-hidden bg-paper portrait:flex-col portrait:bg-transparent"
       lang="en"
     >
       <div

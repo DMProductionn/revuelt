@@ -32,7 +32,7 @@ export async function playPosters(root, signal) {
   const motion = createMotion({
     aspects: images.map((picture) => picture.aspect),
     count: root.clientWidth < 700 ? 12 : 20,
-    frame: { width: root.clientWidth, height: root.clientHeight },
+    frame: { width: canvas.clientWidth, height: canvas.clientHeight },
   });
   const posters = createPosters(images, paper, await createLayers(images));
   const lens = createLens();
@@ -47,14 +47,17 @@ export async function playPosters(root, signal) {
   let lastMove = 0;
   let frameId = 0;
   let visible = false;
+  let resizePending = true;
   let viewport, lensBounds, mask, pixel;
 
   function resize() {
-    const width = root.clientWidth;
-    const height = root.clientHeight;
-    pixel = Math.min(window.devicePixelRatio, matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
-    renderer.setPixelRatio(pixel);
-    renderer.setSize(width, height, false);
+    resizePending = false;
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    const ratio = Math.min(window.devicePixelRatio, matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
+    if (viewport?.width === width && viewport.height === height && pixel === ratio) return;
+    pixel = ratio;
+    renderer.setDrawingBufferSize(width, height, pixel);
     camera.fov = 2 * Math.atan(height / (2 * cameraDistance)) * 180 / Math.PI;
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
@@ -67,6 +70,7 @@ export async function playPosters(root, signal) {
   }
 
   function frame(now) {
+    if (resizePending) resize();
     const dt = previous ? Math.min((now - previous) / 1000, 0.1) : 1 / 60;
     previous = now;
     elapsed += dt;
@@ -93,6 +97,7 @@ export async function playPosters(root, signal) {
       edges: 1,
       pixel,
     }, wake?.live ? wake.texture : null, wake ? wake.nose.map((v) => v * pixel) : [0, 0]);
+    if (!root.hasAttribute("data-ready")) root.dataset.ready = "true";
     frameId = requestAnimationFrame(frame);
   }
 
@@ -118,7 +123,9 @@ export async function playPosters(root, signal) {
     lastMove = event.timeStamp;
   }
 
-  const observer = new ResizeObserver(resize);
+  const observer = new ResizeObserver(() => {
+    resizePending = true;
+  });
   const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     updatePlayback();
@@ -140,9 +147,7 @@ export async function playPosters(root, signal) {
 
   if (signal.aborted) return dispose();
   signal.addEventListener("abort", dispose, { once: true });
-  resize();
-  root.dataset.ready = "true";
-  observer.observe(root);
+  observer.observe(canvas);
   visibility.observe(root);
   canvas.addEventListener("pointermove", move, { signal });
   canvas.addEventListener("pointerleave", () => { pointer.active = false; }, { signal });

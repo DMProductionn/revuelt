@@ -1,2 +1,2 @@
-export {};
+export { Header } from "./header/Header";
 

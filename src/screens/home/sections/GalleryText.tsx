@@ -1,6 +1,9 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import Link from "next/link";
+
+const MotionLink = motion.create(Link);
 
 export function GalleryText() {
   const reducedMotion = useReducedMotion();
@@ -39,13 +42,13 @@ export function GalleryText() {
           Nine studies in print and motion.
         </motion.p>
       </div>
-      <motion.a
+      <MotionLink
         {...reveal(0.32)}
-        href="#posters"
+        href="/#posters"
         className="mt-[min(3.47vw,6svh)] inline-flex items-center gap-[0.75em] rounded-full bg-ink px-[1.5em] py-[0.8em] text-[clamp(13px,1.04vw,18px)] text-white hover:bg-ink-hover portrait:mt-[3svh] short-landscape:mt-[3svh]"
       >
         Back to top <span>↑</span>
-      </motion.a>
+      </MotionLink>
     </div>
   );
 }
