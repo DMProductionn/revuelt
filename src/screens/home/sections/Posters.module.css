@@ -21,7 +21,7 @@
 
 .heroSection {
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100lvh;
 }
 
 .section canvas,
@@ -193,6 +193,7 @@
   .heroDescription {
     left: var(--gutter);
     bottom: 5svh;
+    bottom: calc(5svh + max(0px, 100lvh - 100dvh));
     width: min(63vw, 260px);
     font-size: 14px;
   }
