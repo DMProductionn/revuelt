@@ -4,12 +4,9 @@ import {
   depthRange, emptyTexture, lensSize,
 } from "./posterScene";
 import { cameraDistance } from "./posterMath";
+import { posters as pictures } from "../posters";
 
 const paper = [245 / 255, 245 / 255, 247 / 255];
-const pictures = [
-  "img_1488", "img_2759", "img_3653", "img_4275", "img_4512",
-  "img_4553", "img_4621", "img_5465", "img_5959", "img_5960",
-];
 
 export async function playPosters(root, signal) {
   const canvas = root.querySelector("canvas");
@@ -21,7 +18,7 @@ export async function playPosters(root, signal) {
 
   const loader = new TextureLoader();
   const textures = await Promise.all(
-    pictures.map((name) => loader.loadAsync(`/gallery/${name}.webp`)),
+    pictures.map(({ name }) => loader.loadAsync(`/gallery/${name}.webp`)),
   );
   if (signal.aborted) return;
   const renderer = new WebGLRenderer({ canvas, context });

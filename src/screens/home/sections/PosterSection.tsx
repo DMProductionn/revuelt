@@ -1,28 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import styles from "./Posters.module.css";
+import { posters } from "./posters";
 
 export function PosterSection() {
   const section = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const root = section.current;
-    if (!root || !CSS.supports("-webkit-touch-callout", "none")) return;
-    const updateScreenHeight = () => {
-      if (window.matchMedia("(pointer: coarse) and (orientation: portrait) and (display-mode: browser)").matches) {
-        root.style.setProperty("--mobile-screen-height", `${window.screen.height}px`);
-      } else {
-        root.style.removeProperty("--mobile-screen-height");
-      }
-    };
-    updateScreenHeight();
-    window.addEventListener("resize", updateScreenHeight);
-    return () => {
-      window.removeEventListener("resize", updateScreenHeight);
-      root.style.removeProperty("--mobile-screen-height");
-    };
-  }, []);
 
   useEffect(() => {
     const root = section.current!;
@@ -58,19 +40,34 @@ export function PosterSection() {
   }, []);
 
   return (
-    <section ref={section} id="posters" className={`${styles.section} ${styles.heroSection}`} lang="en">
-      <canvas aria-hidden="true" />
-      <div className={styles.fallback} aria-hidden="true">
-        {["img_1488", "img_2759", "img_3653", "img_4275", "img_4512", "img_4553", "img_4621", "img_5465", "img_5959", "img_5960"].map((name) => (
-          <span key={name} style={{ backgroundImage: `url(/gallery/${name}.webp)` }} />
+    <section
+      ref={section}
+      id="posters"
+      className="group relative isolate min-h-screen overflow-hidden bg-paper supports-[height:100dvh]:min-h-dvh"
+      lang="en"
+    >
+      <canvas className="invisible absolute inset-0 size-full group-data-ready:visible" aria-hidden="true" />
+      <div className="absolute inset-0 hidden overflow-hidden group-data-static:block" aria-hidden="true">
+        {posters.map(({ name, position }) => (
+          <span
+            key={name}
+            className={`absolute aspect-[1.4] w-[clamp(80px,13vw,190px)] bg-contain bg-center bg-no-repeat ${position}`}
+            style={{ backgroundImage: `url(/gallery/${name}.webp)` }}
+          />
         ))}
       </div>
-      <div className={styles.hero}>
-        <div className={styles.headline}>
-          <h1>Ideas<br />start here.</h1>
-          <p>We build it.<br />We make it happen.</p>
+      <div className="pointer-events-none absolute inset-0 text-paper mix-blend-difference">
+        <div className="absolute inset-x-gutter top-[max(115px,23.4svh)] flex items-end justify-between portrait:inset-x-gutter-sm portrait:top-[13svh] portrait:flex-col portrait:items-stretch portrait:gap-[3svh]">
+          <h1 className="text-display leading-[0.9] font-semibold tracking-[-0.035em] portrait:text-[min(14.36vw,9.5svh,80px)] short-landscape:text-display-short">
+            Ideas<br />start here.
+          </h1>
+          <p className="text-right text-[clamp(24px,2.8vw,48px)] leading-[1.05] tracking-tight portrait:self-end portrait:text-[min(7vw,5svh,36px)]">
+            We build it.<br />We make it happen.
+          </p>
         </div>
-        <p className={styles.heroDescription}>Revuelt Core is a creative technology studio building digital products through design, development and innovation.</p>
+        <p className="absolute bottom-[9.5svh] left-[24.3%] w-[min(230px,23vw)] text-[clamp(13px,1.11vw,18px)] tracking-[-0.02em] portrait:bottom-[5svh] portrait:left-gutter-sm portrait:w-[min(63vw,260px)] portrait:text-[14px]">
+          Revuelt Core is a creative technology studio building digital products through design, development and innovation.
+        </p>
       </div>
     </section>
   );
