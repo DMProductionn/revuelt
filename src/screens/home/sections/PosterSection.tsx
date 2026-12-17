@@ -7,6 +7,24 @@ export function PosterSection() {
   const section = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    const root = section.current;
+    if (!root || !CSS.supports("-webkit-touch-callout", "none")) return;
+    const updateScreenHeight = () => {
+      if (window.matchMedia("(pointer: coarse) and (orientation: portrait) and (display-mode: browser)").matches) {
+        root.style.setProperty("--mobile-screen-height", `${window.screen.height}px`);
+      } else {
+        root.style.removeProperty("--mobile-screen-height");
+      }
+    };
+    updateScreenHeight();
+    window.addEventListener("resize", updateScreenHeight);
+    return () => {
+      window.removeEventListener("resize", updateScreenHeight);
+      root.style.removeProperty("--mobile-screen-height");
+    };
+  }, []);
+
+  useEffect(() => {
     const root = section.current!;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let active: AbortController | undefined;
